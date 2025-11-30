@@ -1,0 +1,108 @@
+-- Criação do banco
+CREATE DATABASE IF NOT EXISTS livraria_db;
+USE livraria_db;
+
+-- Tabela PERFIL
+CREATE TABLE PERFIL (
+    id_perfil INT PRIMARY KEY AUTO_INCREMENT,
+    nome_perfil VARCHAR(50) NOT NULL UNIQUE
+);
+
+INSERT INTO PERFIL (nome_perfil) VALUES
+    ('cliente'),
+    ('administrador');
+
+-- Tabela USUARIO
+CREATE TABLE USUARIO (
+    id_usuario INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    endereco VARCHAR(255) NOT NULL,
+    senha_hash VARCHAR(255) NOT NULL,
+    telefone VARCHAR(15) NOT NULL,
+    cpf VARCHAR(14) UNIQUE NOT NULL,
+    id_perfil INT NOT NULL,
+    FOREIGN KEY (id_perfil) REFERENCES PERFIL(id_perfil)
+);
+
+ -- Usuários hipotéticos para testes
+INSERT INTO USUARIO (
+    nome, 
+    email, 
+    endereco, 
+    senha_hash, 
+    telefone, 
+    cpf, 
+    id_perfil
+) VALUES
+(
+    'user', 
+    'usuario.teste@livraria.com', 
+    'Rua Abram Goldsztein, 82, apto 205',
+    SHA2('senhauser', 256),
+    '51998887777',
+    '12345678901',
+    1
+),
+(
+    'admin', 
+    'admin.teste@livraria.com', 
+    'Av. Princesa Isabel, 256, apto 21',
+    SHA2('senhaadmin', 256),
+    '51990001111',
+    '98765432109',
+    2
+);
+
+-- Tabela EDITORA
+CREATE TABLE EDITORA (
+    id_editora INT PRIMARY KEY AUTO_INCREMENT,
+    nome_editora VARCHAR(255) UNIQUE NOT NULL,
+    telefone VARCHAR(15),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    endereco VARCHAR(255)
+);
+
+-- Tabela PEDIDO
+CREATE TABLE PEDIDO (
+    id_pedido INT PRIMARY KEY AUTO_INCREMENT,
+    data_pedido DATE NOT NULL,
+    valor_pedido DECIMAL(10, 2) NOT NULL,
+    status_pedido VARCHAR(50) NOT NULL,
+    id_usuario INT NOT NULL,
+    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario)
+);
+
+-- Tabela LIVRO
+CREATE TABLE LIVRO (
+    id_livro INT PRIMARY KEY AUTO_INCREMENT,
+    titulo VARCHAR(255) NOT NULL,
+    autor VARCHAR(255) NOT NULL,
+    genero VARCHAR(100),
+    preco DECIMAL(10, 2) NOT NULL,
+    estoque INT NOT NULL DEFAULT 0,
+    ano_publicacao INT,
+    id_editora INT NOT NULL,
+    FOREIGN KEY (id_editora) REFERENCES EDITORA(id_editora)
+);
+
+-- Tabela PAGAMENTO
+CREATE TABLE PAGAMENTO (
+    id_pagamento INT PRIMARY KEY AUTO_INCREMENT,
+    valor_pagamento DECIMAL(10, 2) NOT NULL,
+    data_pagamento DATE NOT NULL,
+    metodo_pagamento VARCHAR(50) NOT NULL,
+    numero_parcelas INT NOT NULL DEFAULT 1,
+    id_pedido INT NOT NULL,
+    FOREIGN KEY (id_pedido) REFERENCES PEDIDO(id_pedido)
+);
+
+CREATE TABLE PEDIDO_LIVRO (
+    id_pedido INT NOT NULL,
+    id_livro INT NOT NULL,
+    quantidade INT NOT NULL,
+    preco_unitario DECIMAL(10, 2) NOT NULL,
+    PRIMARY KEY (id_pedido, id_livro),
+    FOREIGN KEY (id_pedido) REFERENCES PEDIDO(id_pedido),
+    FOREIGN KEY (id_livro) REFERENCES LIVRO(id_livro)
+);
